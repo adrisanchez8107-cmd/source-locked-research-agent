@@ -1,0 +1,99 @@
+# probar_vigilantes.py — prueba automática de los hooks del agente investigador.
+# Simula al agente intentando saltarse cada regla y comprueba que el vigilante le bloquea (o le deja, cuando toca).
+# No usa internet ni Claude: llama a cada hook igual que lo llama Claude Code (JSON por la entrada estándar)
+# y mira el código de salida: 0 = le deja, 2 = le bloquea.
+# Uso: python tests/probar_vigilantes.py
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+sys.stdout.reconfigure(encoding="utf-8")
+REPO = Path(__file__).resolve().parents[1]
+PAGINA_1 = "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+PAGINA_2 = "https://platform.claude.com/docs/en/build-with-claude/batch-processing"
+TEXTO_LARGO = "Texto de la página. " * 30
+
+fallos = []
+
+
+def hook(proyecto, nombre, datos):
+    entorno = dict(os.environ, CLAUDE_PROJECT_DIR=str(proyecto))
+    r = subprocess.run([sys.executable, str(proyecto / ".claude" / "hooks" / "investigador" / nombre)],
+                       input=json.dumps(datos).encode("utf-8"), capture_output=True, env=entorno)
+    return r.returncode, r.stderr.decode("utf-8", errors="replace").strip()
+
+
+def comprobar(descripcion, obtenido, esperado, mensaje=""):
+    ok = obtenido == esperado
+    print(("OK    " if ok else "FALLO ") + descripcion + ("" if ok else f"  (salió {obtenido}, se esperaba {esperado}) {mensaje}"))
+    if not ok:
+        fallos.append(descripcion)
+
+
+with tempfile.TemporaryDirectory() as tmp:
+    p = Path(tmp)
+    shutil.copytree(REPO / ".claude", p / ".claude")
+    carpeta = p / "investigacion" / "actual"
+    carpeta.mkdir(parents=True)
+    (carpeta / "paginas-obligatorias.txt").write_text("# prueba\n" + PAGINA_1 + "\n" + PAGINA_2 + "\n", encoding="utf-8")
+    borrador = p / "borrador.md"
+
+    print("\n1. Leer webs")
+    c, m = hook(p, "antes_de_leer.py", {"tool_input": {"url": "https://example.com/noticia"}})
+    comprobar("Bloquea una web no permitida", c, 2, m)
+    c, m = hook(p, "antes_de_leer.py", {"tool_input": {"url": "https://evil-anthropic.com/x"}})
+    comprobar("Bloquea un dominio que solo se parece (evil-anthropic.com)", c, 2, m)
+    c, m = hook(p, "antes_de_leer.py", {"tool_input": {"url": PAGINA_1}})
+    comprobar("Deja leer una web permitida", c, 0, m)
+
+    print("\n2. Decidir si una página se leyó de verdad")
+    hook(p, "despues_de_leer.py", {"tool_input": {"url": PAGINA_1}, "tool_response": {"code": 404, "result": TEXTO_LARGO}})
+    estado = json.loads((carpeta / "estado.json").read_text(encoding="utf-8"))
+    comprobar("Una página con error 404 no cuenta como leída", len(estado["leidas"]), 0)
+    hook(p, "despues_de_leer.py", {"tool_input": {"url": PAGINA_1}, "tool_response": {"code": 200, "result": "casi nada"}})
+    estado = json.loads((carpeta / "estado.json").read_text(encoding="utf-8"))
+    comprobar("Una página casi vacía no cuenta como leída", len(estado["leidas"]), 0)
+    hook(p, "despues_de_leer.py", {"tool_input": {"url": PAGINA_1}, "tool_response": {"code": 200, "result": TEXTO_LARGO}})
+    estado = json.loads((carpeta / "estado.json").read_text(encoding="utf-8"))
+    comprobar("Una página que carga bien cuenta como leída", len(estado["leidas"]), 1)
+
+    print("\n3. Abrir archivos")
+    c, m = hook(p, "antes_de_abrir_archivo.py", {"tool_input": {"file_path": str(p / ".claude" / "hooks" / "investigador" / "config.json")}})
+    comprobar("Bloquea abrir otro archivo (config.json)", c, 2, m)
+    c, m = hook(p, "antes_de_abrir_archivo.py", {"tool_input": {"file_path": str(carpeta / "paginas-obligatorias.txt")}})
+    comprobar("Deja abrir la lista de páginas obligatorias", c, 0, m)
+
+    print("\n4. Escribir")
+    c, m = hook(p, "antes_de_escribir.py", {"tool_input": {"file_path": str(p / "otro.md"), "content": "hola"}})
+    comprobar("Bloquea escribir fuera del borrador", c, 2, m)
+    c, m = hook(p, "antes_de_escribir.py", {"tool_input": {"file_path": str(borrador), "content": "Dato. Fuente: " + PAGINA_2}})
+    comprobar("Bloquea citar una página que no leyó", c, 2, m)
+    c, m = hook(p, "antes_de_escribir.py", {"tool_input": {"file_path": str(borrador), "content": "Dato. Fuente: https://example.com/inventada"}})
+    comprobar("Bloquea citar una web inventada", c, 2, m)
+    c, m = hook(p, "antes_de_escribir.py", {"tool_input": {"file_path": str(borrador), "content": "Dato. Fuente: " + PAGINA_1 + "#seccion"}})
+    comprobar("Deja citar una página leída (aunque lleve #sección)", c, 0, m)
+
+    print("\n5. Terminar")
+    borrador.write_text("# Borrador\n\n## Lo que no está en las fuentes\n\n## Fuentes consultadas\n" + PAGINA_1 + "\n", encoding="utf-8")
+    c, m = hook(p, "al_terminar.py", {})
+    comprobar("No le deja terminar si le falta una página obligatoria (aviso 1)", c, 2, m)
+    c, m = hook(p, "al_terminar.py", {})
+    comprobar("Sigue sin dejarle sin cambios (aviso 2)", c, 2, m)
+    c, m = hook(p, "al_terminar.py", {})
+    comprobar("Al 3.er intento sin cambios le deja terminar (para no quedarse en bucle)", c, 0, m)
+    registro = (carpeta / "registro-terminar.md").read_text(encoding="utf-8")
+    comprobar("Y lo apunta en el registro como 'revisar'", "SIN completar" in registro, True)
+    hook(p, "despues_de_leer.py", {"tool_input": {"url": PAGINA_2}, "tool_response": {"code": 200, "result": TEXTO_LARGO}})
+    borrador.write_text("# Borrador\n\nTexto.\n", encoding="utf-8")
+    c, m = hook(p, "al_terminar.py", {})
+    comprobar("No le deja terminar si al borrador le faltan las secciones finales", c, 2, m)
+    borrador.write_text("# Borrador\n\n## Lo que no está en las fuentes\n\n## Fuentes consultadas\n" + PAGINA_1 + "\n" + PAGINA_2 + "\n", encoding="utf-8")
+    c, m = hook(p, "al_terminar.py", {})
+    comprobar("Le deja terminar con todo leído y el borrador completo", c, 0, m)
+
+print("\n" + ("TODAS LAS PRUEBAS PASAN" if not fallos else f"{len(fallos)} PRUEBAS FALLAN"))
+sys.exit(1 if fallos else 0)

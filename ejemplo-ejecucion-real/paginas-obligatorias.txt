@@ -1,0 +1,17 @@
+# Páginas de la web de Anthropic que el investigador TIENE que leer antes de terminar el bloque 1.
+# Sacadas del índice oficial de la documentación (https://docs.claude.com/llms.txt) y de anthropic.com, el 10-nov-2026.
+# Una URL por línea. Las líneas que empiezan por # no cuentan.
+https://platform.claude.com/docs/en/about-claude/glossary.md
+https://platform.claude.com/docs/en/intro.md
+https://platform.claude.com/docs/en/build-with-claude/context-windows.md
+https://platform.claude.com/docs/en/build-with-claude/token-counting.md
+https://platform.claude.com/docs/en/models/overview.md
+https://platform.claude.com/docs/en/about-claude/models/choosing-a-model.md
+https://platform.claude.com/docs/en/about-claude/pricing.md
+https://platform.claude.com/docs/en/build-with-claude/working-with-messages.md
+https://platform.claude.com/docs/en/api/messages/create.md
+https://platform.claude.com/docs/en/build-with-claude/embeddings.md
+https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations.md
+https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview.md
+https://www.anthropic.com/research/constitutional-ai-harmlessness-from-ai-feedback
+https://www.anthropic.com/news/claudes-constitution

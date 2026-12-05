@@ -1,0 +1,5 @@
+# Páginas que el investigador TIENE que leer antes de poder terminar.
+# Una URL por línea. Las líneas que empiezan por # no cuentan.
+# Ejemplo (cámbialas por las de tu tema):
+https://platform.claude.com/docs/en/build-with-claude/prompt-caching
+https://platform.claude.com/docs/en/build-with-claude/batch-processing

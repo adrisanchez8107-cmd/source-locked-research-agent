@@ -1,0 +1,50 @@
+{
+ "intentadas": [
+  "docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
+  "docs.aws.amazon.com/bedrock/latest/userguide/model-cards.html",
+  "docs.aws.amazon.com/bedrock/latest/userguide/model-access.html",
+  "docs.aws.amazon.com/bedrock/latest/userguide/inference.html",
+  "docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
+  "docs.aws.amazon.com/bedrock/latest/userguide/custom-model-fine-tuning.html",
+  "docs.aws.amazon.com/bedrock/latest/userguide/model-distillation.html",
+  "docs.aws.amazon.com/bedrock/latest/userguide/batch-inference.html",
+  "docs.aws.amazon.com/bedrock/latest/userguide/cross-region-inference.html",
+  "docs.aws.amazon.com/bedrock/latest/userguide/prov-throughput.html",
+  "docs.aws.amazon.com/bedrock/latest/userguide/quotas.html",
+  "docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html",
+  "docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
+  "docs.aws.amazon.com/bedrock/latest/userguide/agents.html"
+ ],
+ "leidas": [
+  "docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html",
+  "docs.aws.amazon.com/bedrock/latest/userguide/model-cards.html",
+  "docs.aws.amazon.com/bedrock/latest/userguide/model-access.html",
+  "docs.aws.amazon.com/bedrock/latest/userguide/inference.html",
+  "docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
+  "docs.aws.amazon.com/bedrock/latest/userguide/custom-model-fine-tuning.html",
+  "docs.aws.amazon.com/bedrock/latest/userguide/model-distillation.html",
+  "docs.aws.amazon.com/bedrock/latest/userguide/batch-inference.html",
+  "docs.aws.amazon.com/bedrock/latest/userguide/cross-region-inference.html",
+  "docs.aws.amazon.com/bedrock/latest/userguide/prov-throughput.html",
+  "docs.aws.amazon.com/bedrock/latest/userguide/quotas.html",
+  "docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html",
+  "docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html",
+  "docs.aws.amazon.com/bedrock/latest/userguide/agents.html"
+ ],
+ "resultado": {
+  "docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html": "leída",
+  "docs.aws.amazon.com/bedrock/latest/userguide/model-cards.html": "leída",
+  "docs.aws.amazon.com/bedrock/latest/userguide/model-access.html": "leída",
+  "docs.aws.amazon.com/bedrock/latest/userguide/inference.html": "leída",
+  "docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html": "leída",
+  "docs.aws.amazon.com/bedrock/latest/userguide/custom-model-fine-tuning.html": "leída",
+  "docs.aws.amazon.com/bedrock/latest/userguide/model-distillation.html": "leída",
+  "docs.aws.amazon.com/bedrock/latest/userguide/batch-inference.html": "leída",
+  "docs.aws.amazon.com/bedrock/latest/userguide/cross-region-inference.html": "leída",
+  "docs.aws.amazon.com/bedrock/latest/userguide/prov-throughput.html": "leída",
+  "docs.aws.amazon.com/bedrock/latest/userguide/quotas.html": "leída",
+  "docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html": "leída",
+  "docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html": "leída",
+  "docs.aws.amazon.com/bedrock/latest/userguide/agents.html": "leída"
+ }
+}

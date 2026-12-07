@@ -41,6 +41,29 @@ Se usó para preparar un curso técnico sobre la API de Claude, leyendo la docum
 
 Los registros del bloque 1, tal como los escribió el código, están en [`ejemplo-ejecucion-real/`](ejemplo-ejecucion-real/).
 
+## Experimento: con vigilantes y sin vigilantes (Amazon Bedrock, dic-2026)
+
+Mismo agente, mismo encargo, mismo modelo (`claude-opus-5-5`) y las mismas 14 páginas obligatorias de la guía de usuario de Amazon Bedrock. Dos tandas **con** vigilantes y dos **sin** ellos (el mismo agente sin el bloque `hooks:`). Cada dato de los cuatro borradores se comprobó contra la página que cita: primero con código (si el enlace está en la lista, si el agente lo abrió, si las frases entre comillas aparecen tal cual), después con cuatro revisores IA a ciegas, y los casos dudosos se decidieron a mano.
+
+| | con-1 | con-2 | sin-1 | sin-2 |
+|---|---|---|---|---|
+| Datos comprobables | 112 | 166 | 95 | 106 |
+| Respaldados por la página | 111 | 164 | 95 | 105 |
+| A medias (les falta una condición) | 1 | 2 | 0 | 1 |
+| La página dice otra cosa | 0 | 0 | 1 | 0 |
+| Páginas inventadas / no leídas / enlaces fuera de la lista | 0 | 0 | 0 | 0 |
+| Páginas obligatorias abiertas (de 14) | 14 | 14 | 14 | 14 |
+
+El único error: "la tabla tiene 20 proveedores"; tiene 19.
+
+**Lo que muestra, sin adornos:** en estas tandas el agente sin vigilantes también cumplió las reglas, y lo que escribió tiene la misma calidad. Los vigilantes no mejoraron lo escrito. Lo que aportan es una **garantía por código** y un registro: se leyeron todas las páginas obligatorias y solo se citó lo leído. Sin vigilantes, saber qué leyó el agente obligó a reconstruirlo a mano desde la conversación. Dos tandas de cada versión son pocas para afirmar una diferencia de calidad en ningún sentido. Está prevista una prueba más dura: más páginas y un tema cuya documentación cambió después del entrenamiento del modelo.
+
+**Quién hizo qué:** la extracción de datos, las comprobaciones con código, la revisión a ciegas y la comprobación de una muestra al azar de 10 datos "respaldados" (10 de 10 correctos) las hizo Claude. Los 11 casos dudosos y la conclusión los decidió el autor.
+
+Todo está en [`experimento-1-bedrock/`](experimento-1-bedrock/): los cuatro borradores y registros en `tandas/`, y la revisión en `revision/RESULTADOS-REVISION.md`. No se incluyen copias de las páginas de AWS; la lista de URL está en `paginas-obligatorias.txt`.
+
+**Se incluye a propósito una tanda fallida:** `tandas/con-1-hooks-no-actuaron/` es la primera tanda con vigilantes, en la que no actuaron porque la carpeta no tenía permiso (mira el aviso de abajo). El agente funcionó con normalidad y nada avisó.
+
 ## Prueba automática
 
 `tests/probar_vigilantes.py` simula al agente intentando saltarse cada regla (abrir una web no permitida, citar una página que no cargó, terminar antes de tiempo…) y comprueba que el vigilante le bloquea. No necesita internet ni Claude. Son 18 comprobaciones:
@@ -48,6 +71,18 @@ Los registros del bloque 1, tal como los escribió el código, están en [`ejemp
 ```
 python tests/probar_vigilantes.py
 ```
+
+## ⚠️ Antes de usarlo: dale permiso a la carpeta
+
+Los vigilantes están en el propio archivo del agente (`.claude/agents/investigador.md`). Claude Code solo ejecuta los hooks que van ahí si la **carpeta exacta del proyecto** está aceptada como de confianza. No basta con que lo esté una carpeta superior.
+
+**Si la carpeta no tiene permiso, el agente funciona igual, pero sin vigilantes, y nada te avisa.** Es justo lo que pasó en la primera tanda del experimento de arriba.
+
+Cómo darle permiso: abre una terminal **en la carpeta exacta del proyecto** (la que contiene `.claude`) y ejecuta `claude`. Saldrá un aviso que dice, entre otras cosas, "This folder configures hooks that can run commands without asking, declared in .claude/agents". Elige "Yes, I trust this folder".
+
+**Prueba de 1 minuto:** pide al agente que abra `https://example.com`. Si los vigilantes están activos, lo bloquean con este mensaje: "BLOQUEADO: solo puedes leer estas webs (anthropic.com, claude.com). Has intentado: https://example.com". Si abre la página, los vigilantes no están funcionando.
+
+Fuente: documentación de Claude Code, [Subagents](https://code.claude.com/docs/en/sub-agents).
 
 ## Cómo usarlo
 

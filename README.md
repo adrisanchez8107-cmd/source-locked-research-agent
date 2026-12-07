@@ -41,6 +41,29 @@ It was used to prepare a technical course on the Claude API, reading Anthropic's
 
 The block 1 logs, exactly as the code wrote them, are in [`ejemplo-ejecucion-real/`](ejemplo-ejecucion-real/) (in Spanish).
 
+## Experiment: with guards vs without guards (Amazon Bedrock, Dec 2026)
+
+Same agent, same task, same model (`claude-opus-5-5`), same 14 required pages of the Amazon Bedrock User Guide. Two runs **with** the guards and two runs **without** them (the same agent with the `hooks:` block removed). Every claim in the four drafts was checked against the page it cites: first with code (is the link on the list, did the agent open it, do quoted phrases appear verbatim), then by four blind AI reviewers, and the doubtful cases were decided by hand.
+
+| | with-1 | with-2 | without-1 | without-2 |
+|---|---|---|---|---|
+| Checkable claims | 112 | 166 | 95 | 106 |
+| Supported by the page | 111 | 164 | 95 | 105 |
+| Partly supported (missing a condition) | 1 | 2 | 0 | 1 |
+| Contradicted by the page | 0 | 0 | 1 | 0 |
+| Invented pages / pages not read / links off the list | 0 | 0 | 0 | 0 |
+| Required pages opened (of 14) | 14 | 14 | 14 | 14 |
+
+The one contradiction: "the table has 20 providers" — it has 19.
+
+**What this shows, honestly:** in these runs the agent without guards also followed the rules, and the quality of what it wrote was the same. The guards did not make the writing better. What they add is a **guarantee enforced by code**, plus a log: every required page was read and only read pages were cited. Without guards, finding out what the agent read meant rebuilding it by hand from the conversation. Two runs per version are too few to claim a quality difference either way. A harder test (more pages, a topic whose documentation changed after the model's training) is planned.
+
+**Who did what:** the claim extraction, the code checks, the blind review and the check of a random sample of 10 "supported" claims (10/10 correct) were done by Claude. The 11 doubtful cases and the conclusion were decided by the author.
+
+Everything is in [`experimento-1-bedrock/`](experimento-1-bedrock/) (in Spanish): the four drafts and logs in `tandas/` (`con` = with guards, `sin` = without), and the review in `revision/RESULTADOS-REVISION.md`. Copies of the AWS pages are not included; the list of URLs is in `paginas-obligatorias.txt`.
+
+**One failed run is included on purpose:** `tandas/con-1-hooks-no-actuaron/` is the first "with guards" run, where the guards did not act at all because the folder had not been trusted (see the warning below). The agent worked normally and nothing warned about it.
+
 ## Automated test
 
 `tests/probar_vigilantes.py` simulates the agent trying to break each rule (opening a disallowed site, citing a page that didn't load, finishing early…) and checks that the guard blocks it. It needs no internet and no Claude. 18 checks:
@@ -48,6 +71,18 @@ The block 1 logs, exactly as the code wrote them, are in [`ejemplo-ejecucion-rea
 ```
 python tests/probar_vigilantes.py
 ```
+
+## ⚠️ Before you use it: trust the folder
+
+The guards live in the agent's own file (`.claude/agents/investigador.md`). Claude Code only runs hooks defined there if the **exact project folder** has been accepted as trusted. Trusting a parent folder is not enough.
+
+**If the folder is not trusted, the agent still works, but without any guards, and nothing warns you.** That is exactly what happened in the first run of the experiment above.
+
+How to trust it: open a terminal **in the exact project folder** (the one that contains `.claude`) and run `claude`. A prompt appears that says, among other things, "This folder configures hooks that can run commands without asking, declared in .claude/agents". Choose "Yes, I trust this folder".
+
+**1-minute check:** ask the agent to open `https://example.com`. If the guards are active, it is blocked with this message (the code's messages are in Spanish): "BLOQUEADO: solo puedes leer estas webs (anthropic.com, claude.com). Has intentado: https://example.com" ("BLOCKED: you can only read these sites … You tried: …"). If it opens the page, the guards are not running.
+
+Source: Claude Code documentation, [Subagents](https://code.claude.com/docs/en/sub-agents).
 
 ## How to use it
 

@@ -1,0 +1,14 @@
+https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html
+https://docs.aws.amazon.com/bedrock/latest/userguide/model-cards.html
+https://docs.aws.amazon.com/bedrock/latest/userguide/model-access.html
+https://docs.aws.amazon.com/bedrock/latest/userguide/inference.html
+https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html
+https://docs.aws.amazon.com/bedrock/latest/userguide/custom-model-fine-tuning.html
+https://docs.aws.amazon.com/bedrock/latest/userguide/model-distillation.html
+https://docs.aws.amazon.com/bedrock/latest/userguide/batch-inference.html
+https://docs.aws.amazon.com/bedrock/latest/userguide/cross-region-inference.html
+https://docs.aws.amazon.com/bedrock/latest/userguide/prov-throughput.html
+https://docs.aws.amazon.com/bedrock/latest/userguide/quotas.html
+https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html
+https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html
+https://docs.aws.amazon.com/bedrock/latest/userguide/agents.html

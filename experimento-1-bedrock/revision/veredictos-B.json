@@ -1,0 +1,638 @@
+[
+ {
+  "id": "B001",
+  "veredicto": "RESPALDADO",
+  "evidencia": "Amazon Bedrock is a fully managed service that provides secure, enterprise-grade access to high-performing foundation models from leading AI companies, enabling you to build and scale generative AI applications.",
+  "nota": ""
+ },
+ {
+  "id": "B002",
+  "veredicto": "RESPALDADO",
+  "evidencia": "Amazon Bedrock supports 100+ foundation models from industry-leading providers, including Amazon, Anthropic, DeepSeek, Moonshot AI, MiniMax, OpenAI, and xAI.",
+  "nota": ""
+ },
+ {
+  "id": "B003",
+  "veredicto": "RESPALDADO",
+  "evidencia": "For new applications, we recommend the bedrock-runtime endpoint.",
+  "nota": ""
+ },
+ {
+  "id": "B004",
+  "veredicto": "RESPALDADO",
+  "evidencia": "Messages API ... Responses API ... Chat Completions API ... Converse API ... Invoke API",
+  "nota": ""
+ },
+ {
+  "id": "B005",
+  "veredicto": "RESPALDADO",
+  "evidencia": "Read the Quickstart to write your first API call using Amazon Bedrock in under five minutes.",
+  "nota": ""
+ },
+ {
+  "id": "B006",
+  "veredicto": "RESPALDADO",
+  "evidencia": "The model has a 1,050,000-token context window shared between input and output, with up to 128,000 output tokens.",
+  "nota": ""
+ },
+ {
+  "id": "B007",
+  "veredicto": "RESPALDADO",
+  "evidencia": "client = boto3.client('bedrock-runtime', region_name='us-east-1') response = client.converse( modelId='anthropic.claude-opus-4-7',",
+  "nota": ""
+ },
+ {
+  "id": "B008",
+  "veredicto": "RESPALDADO",
+  "evidencia": "With access to hundreds of top foundation models (FMs) to power your applications and the ability to swap them in and out without rewriting code",
+  "nota": ""
+ },
+ {
+  "id": "B009",
+  "veredicto": "CONTRADICE",
+  "evidencia": "| AI21 Labs | ... | Z.AI | GLM 4.7, GLM 4.7 Flash, GLM 5, GLM 5.3, GLM 5.4 |",
+  "nota": "La tabla tiene 19 proveedores, no 20 (la propia lista del texto enumera 19); los modelos citados sí aparecen."
+ },
+ {
+  "id": "B010",
+  "veredicto": "EJEMPLO_PROPIO",
+  "evidencia": "the ability to swap them in and out without rewriting code",
+  "nota": "Ejemplo propio; Claude Sonnet 4.6 y Nova Pro sí figuran en la tabla."
+ },
+ {
+  "id": "B011",
+  "veredicto": "RESPALDADO",
+  "evidencia": "Access to many Amazon Bedrock foundation models is enabled by default with the correct AWS Marketplace permissions.",
+  "nota": ""
+ },
+ {
+  "id": "B012",
+  "veredicto": "RESPALDADO",
+  "evidencia": "Default model access applies in all commercial AWS Regions where the model is supported.",
+  "nota": ""
+ },
+ {
+  "id": "B013",
+  "veredicto": "RESPALDADO",
+  "evidencia": "During this setup period (up to 15 minutes)... After granting the necessary permissions, it may take up to 2 minutes for the subscription to complete.",
+  "nota": ""
+ },
+ {
+  "id": "B014",
+  "veredicto": "RESPALDADO",
+  "evidencia": "For Anthropic models earlier than Claude Opus 4.7, you must complete the First Time Use (FTU) form before invoking the model.",
+  "nota": ""
+ },
+ {
+  "id": "B015",
+  "veredicto": "RESPALDADO",
+  "evidencia": "This API is only required one time per account or per AWS organization across all commercial regions, with the exception of opt-in regions where this form needs to be filled again.",
+  "nota": ""
+ },
+ {
+  "id": "B016",
+  "veredicto": "RESPALDADO",
+  "evidencia": "Some models require additional account-level access.",
+  "nota": ""
+ },
+ {
+  "id": "B017",
+  "veredicto": "RESPALDADO",
+  "evidencia": "Initially block model access using Service Control Policies (SCP) or IAM policies",
+  "nota": ""
+ },
+ {
+  "id": "B018",
+  "veredicto": "RESPALDADO",
+  "evidencia": "Denying aws-marketplace:Subscribe alone will not block the first model invocation",
+  "nota": ""
+ },
+ {
+  "id": "B019",
+  "veredicto": "RESPALDADO",
+  "evidencia": "Models from the following providers aren't sold through AWS Marketplace and don't have product keys",
+  "nota": ""
+ },
+ {
+  "id": "B020",
+  "veredicto": "RESPALDADO",
+  "evidencia": "If you are using the AWS CLI, these commands require AWS CLI version 2.27.42 or later.",
+  "nota": ""
+ },
+ {
+  "id": "B021",
+  "veredicto": "RESPALDADO",
+  "evidencia": "In AWS GovCloud (US), you use the Model access page in the Amazon Bedrock console in the us-gov-west-1 region",
+  "nota": ""
+ },
+ {
+  "id": "B022",
+  "veredicto": "RESPALDADO",
+  "evidencia": "Amazon Bedrock starts the subscription for you on the first invocation, so there is no access request to submit.",
+  "nota": ""
+ },
+ {
+  "id": "B023",
+  "veredicto": "RESPALDADO",
+  "evidencia": "Inference is the process of generating an output from an input provided to a model.",
+  "nota": ""
+ },
+ {
+  "id": "B024",
+  "veredicto": "RESPALDADO",
+  "evidencia": "attach the following permissions to allow inference through the bedrock-runtime endpoint (Converse, Invoke, Chat Completions, and Responses APIs)",
+  "nota": ""
+ },
+ {
+  "id": "B025",
+  "veredicto": "RESPALDADO",
+  "evidencia": "If your role has the AmazonBedrockMantleInferenceAccess AWS managed policy attached, you can skip this section.",
+  "nota": ""
+ },
+ {
+  "id": "B026",
+  "veredicto": "RESPALDADO",
+  "evidencia": "creating a response requires bedrock:InvokeModel on your account's default project",
+  "nota": ""
+ },
+ {
+  "id": "B027",
+  "veredicto": "RESPALDADO",
+  "evidencia": "Influence response generation with inference parameters",
+  "nota": ""
+ },
+ {
+  "id": "B028",
+  "veredicto": "EJEMPLO_PROPIO",
+  "evidencia": "",
+  "nota": "Ejemplo propio sin datos concretos de la página."
+ },
+ {
+  "id": "B029",
+  "veredicto": "RESPALDADO",
+  "evidencia": "With batch inference, you can submit multiple prompts and generate responses asynchronously.",
+  "nota": ""
+ },
+ {
+  "id": "B030",
+  "veredicto": "RESPALDADO",
+  "evidencia": "You can format your input data by using either the InvokeModel or Converse API format.",
+  "nota": ""
+ },
+ {
+  "id": "B031",
+  "veredicto": "RESPALDADO",
+  "evidencia": "Batch inference isn't supported for provisioned models.",
+  "nota": ""
+ },
+ {
+  "id": "B032",
+  "veredicto": "RESPALDADO",
+  "evidencia": "Records that include toolConfig fail with a 400 error.",
+  "nota": ""
+ },
+ {
+  "id": "B033",
+  "veredicto": "RESPALDADO",
+  "evidencia": "Monitor Amazon Bedrock job state changes using Amazon EventBridge.",
+  "nota": ""
+ },
+ {
+  "id": "B034",
+  "veredicto": "RESPALDADO",
+  "evidencia": "To see pricing for batch inference, see Amazon Bedrock pricing.",
+  "nota": ""
+ },
+ {
+  "id": "B035",
+  "veredicto": "EJEMPLO_PROPIO",
+  "evidencia": "",
+  "nota": "Ejemplo propio sin datos concretos de la página."
+ },
+ {
+  "id": "B036",
+  "veredicto": "RESPALDADO",
+  "evidencia": "you can choose a cross-Region inference profile tied to a specific geography (such as US or EU), or a global inference profile.",
+  "nota": ""
+ },
+ {
+  "id": "B037",
+  "veredicto": "RESPALDADO",
+  "evidencia": "for example, us-east-1, us-east-2, and us-west-2 for a US profile",
+  "nota": ""
+ },
+ {
+  "id": "B038",
+  "veredicto": "RESPALDADO",
+  "evidencia": "Approximately 10% savings ... Allow \"aws:RequestedRegion\": \"unspecified\"",
+  "nota": ""
+ },
+ {
+  "id": "B039",
+  "veredicto": "RESPALDADO",
+  "evidencia": "There's no additional routing cost for using cross-Region inference.",
+  "nota": ""
+ },
+ {
+  "id": "B040",
+  "veredicto": "RESPALDADO",
+  "evidencia": "Cross-Region inference can route requests to AWS Regions that are not manually enabled in your AWS account.",
+  "nota": ""
+ },
+ {
+  "id": "B041",
+  "veredicto": "RESPALDADO",
+  "evidencia": "remains on the AWS network and does not traverse the public internet. Data is encrypted in transit between AWS Regions.",
+  "nota": ""
+ },
+ {
+  "id": "B042",
+  "veredicto": "RESPALDADO",
+  "evidencia": "CloudTrail logs all cross-Region inference requests in your source Region.",
+  "nota": ""
+ },
+ {
+  "id": "B043",
+  "veredicto": "RESPALDADO",
+  "evidencia": "Inference profiles currently don't support Provisioned Throughput.",
+  "nota": ""
+ },
+ {
+  "id": "B044",
+  "veredicto": "EJEMPLO_PROPIO",
+  "evidencia": "Choose Geographic cross-Region inference when you have data residency requirements",
+  "nota": "Ejemplo propio coherente con la recomendación de la página."
+ },
+ {
+  "id": "B045",
+  "veredicto": "RESPALDADO",
+  "evidencia": "If you customized a model, you must purchase Provisioned Throughput to be able to use it.",
+  "nota": ""
+ },
+ {
+  "id": "B046",
+  "veredicto": "RESPALDADO",
+  "evidencia": "for custom models, pricing is the same as the base model that it was customized from",
+  "nota": ""
+ },
+ {
+  "id": "B047",
+  "veredicto": "RESPALDADO",
+  "evidencia": "For more information about what an MU specifies, pricing per MU, and to request limit increases, contact your AWS account manager.",
+  "nota": ""
+ },
+ {
+  "id": "B048",
+  "veredicto": "RESPALDADO",
+  "evidencia": "The longer the commitment duration, the more discounted the hourly price becomes.",
+  "nota": ""
+ },
+ {
+  "id": "B049",
+  "veredicto": "RESPALDADO",
+  "evidencia": "Billing continues until you delete the Provisioned Throughput.",
+  "nota": ""
+ },
+ {
+  "id": "B050",
+  "veredicto": "EJEMPLO_PROPIO",
+  "evidencia": "",
+  "nota": "Ejemplo propio sin datos concretos de la página."
+ },
+ {
+  "id": "B051",
+  "veredicto": "RESPALDADO",
+  "evidencia": "you can train a foundation model to improve performance on specific tasks (known as fine-tuning).",
+  "nota": ""
+ },
+ {
+  "id": "B052",
+  "veredicto": "NO_ES_UN_DATO",
+  "evidencia": "",
+  "nota": "Título de apartado sin afirmación comprobable."
+ },
+ {
+  "id": "B053",
+  "veredicto": "RESPALDADO",
+  "evidencia": "| Amazon | Titan Image Generator G1 v2 | amazon.titan-image-generator-v2:0 | us-east-1<br />us-west-2 |",
+  "nota": ""
+ },
+ {
+  "id": "B054",
+  "veredicto": "RESPALDADO",
+  "evidencia": "| Anthropic | Claude 3 Haiku | anthropic.claude-3-haiku-20240307-v1:0:200k | us-west-2 |",
+  "nota": ""
+ },
+ {
+  "id": "B055",
+  "veredicto": "RESPALDADO",
+  "evidencia": "| Meta | Llama 3.3 70B Instruct | meta.llama3-3-70b-instruct-v1:0:128k | us-west-2 |",
+  "nota": ""
+ },
+ {
+  "id": "B056",
+  "veredicto": "RESPALDADO",
+  "evidencia": "| Amazon | Nova Pro | amazon.nova-pro-v1:0:300k | us-east-1 |",
+  "nota": ""
+ },
+ {
+  "id": "B057",
+  "veredicto": "RESPALDADO",
+  "evidencia": "For information about model customization hyperparameters for each model, see Custom model hyperparameters.",
+  "nota": ""
+ },
+ {
+  "id": "B058",
+  "veredicto": "EJEMPLO_PROPIO",
+  "evidencia": "| Anthropic | Claude 3 Haiku | anthropic.claude-3-haiku-20240307-v1:0:200k | us-west-2 |",
+  "nota": "Ejemplo propio; el dato Claude 3 Haiku en us-west-2 sí está en la página."
+ },
+ {
+  "id": "B059",
+  "veredicto": "RESPALDADO",
+  "evidencia": "transferring knowledge from a larger more intelligent model (known as teacher) to a smaller, faster, cost-efficient model (known as student).",
+  "nota": ""
+ },
+ {
+  "id": "B060",
+  "veredicto": "RESPALDADO",
+  "evidencia": "Your training data is a collection of prompts stored in .jsonl files.",
+  "nota": ""
+ },
+ {
+  "id": "B061",
+  "veredicto": "RESPALDADO",
+  "evidencia": "the teacher model specified in your model distillation job must match the model used in the invocation log.",
+  "nota": ""
+ },
+ {
+  "id": "B062",
+  "veredicto": "RESPALDADO",
+  "evidencia": "Data synthesis techniques may increase the size of the fine-tuning dataset to a maximum of 15k prompt-response pairs.",
+  "nota": ""
+ },
+ {
+  "id": "B063",
+  "veredicto": "RESPALDADO",
+  "evidencia": "Amazon Bedrock uses only the data in the training dataset to fine-tune the student model.",
+  "nota": ""
+ },
+ {
+  "id": "B064",
+  "veredicto": "RESPALDADO",
+  "evidencia": "Only you can access the final distilled model. Amazon Bedrock doesn't use your data to train any other teacher or student model for public use.",
+  "nota": ""
+ },
+ {
+  "id": "B065",
+  "veredicto": "EJEMPLO_PROPIO",
+  "evidencia": "",
+  "nota": "Ejemplo propio sin datos concretos de la página."
+ },
+ {
+  "id": "B066",
+  "veredicto": "RESPALDADO",
+  "evidencia": "protect sensitive information that might be present in user inputs or model responses (excluding reasoning content blocks).",
+  "nota": ""
+ },
+ {
+  "id": "B067",
+  "veredicto": "RESPALDADO",
+  "evidencia": "Hate, Insults, Sexual, Violence, Misconduct and Prompt Attack. You can configure the filter strength for each of these categories",
+  "nota": ""
+ },
+ {
+  "id": "B068",
+  "veredicto": "RESPALDADO",
+  "evidencia": "You can define a set of topics that are undesirable in the context of your application.",
+  "nota": ""
+ },
+ {
+  "id": "B069",
+  "veredicto": "RESPALDADO",
+  "evidencia": "Custom word filters use case-insensitive whole-word and whole-phrase matching.",
+  "nota": ""
+ },
+ {
+  "id": "B070",
+  "veredicto": "RESPALDADO",
+  "evidencia": "sensitive information in entities such as SSN, Date of Birth, Address, etc. This filter also allows configuring regular expression based detection",
+  "nota": ""
+ },
+ {
+  "id": "B071",
+  "veredicto": "RESPALDADO",
+  "evidencia": "This filter helps you detect hallucinations in model responses if they are not grounded ... or are irrelevant to to the user's query.",
+  "nota": ""
+ },
+ {
+  "id": "B072",
+  "veredicto": "RESPALDADO",
+  "evidencia": "This filter helps you validate the accuracy of foundation model responses against a set of logical rules.",
+  "nota": ""
+ },
+ {
+  "id": "B073",
+  "veredicto": "RESPALDADO",
+  "evidencia": "With Standard tier, detection ... is extended to protection against harmful content introduced within code elements including comments, variable and function names, and string literals.",
+  "nota": ""
+ },
+ {
+  "id": "B074",
+  "veredicto": "RESPALDADO",
+  "evidencia": "When you create a guardrail, a working draft is automatically available for you to iteratively modify.",
+  "nota": ""
+ },
+ {
+  "id": "B075",
+  "veredicto": "RESPALDADO",
+  "evidencia": "Guardrails can also be used directly through the ApplyGuardrail API without invoking the foundation models.",
+  "nota": ""
+ },
+ {
+  "id": "B076",
+  "veredicto": "RESPALDADO",
+  "evidencia": "available through the AWS SDK and not available on the management console",
+  "nota": ""
+ },
+ {
+  "id": "B077",
+  "veredicto": "RESPALDADO",
+  "evidencia": "A call center application to summarize conversation transcripts ... can use guardrails to redact users' personally identifiable information (PII)",
+  "nota": ""
+ },
+ {
+  "id": "B078",
+  "veredicto": "RESPALDADO",
+  "evidencia": "When a query is made, a knowledge base searches your data to find relevant information to answer the query.",
+  "nota": ""
+ },
+ {
+  "id": "B079",
+  "veredicto": "RESPALDADO",
+  "evidencia": "Managed Knowledge offers connectors for Amazon S3, SharePoint, Confluence, Google Drive, OneDrive, Web Crawler",
+  "nota": ""
+ },
+ {
+  "id": "B080",
+  "veredicto": "RESPALDADO",
+  "evidencia": "several capabilities such as third-party connectors, document-level permissions and native AgentCore Gateway integration are only available for Managed Knowledge Bases.",
+  "nota": ""
+ },
+ {
+  "id": "B081",
+  "veredicto": "RESPALDADO",
+  "evidencia": "Include citations in the generated response so the original data source can be referenced and accuracy can be checked.",
+  "nota": ""
+ },
+ {
+  "id": "B082",
+  "veredicto": "RESPALDADO",
+  "evidencia": "Build a knowledge base with an Amazon Kendra GenAI index",
+  "nota": ""
+ },
+ {
+  "id": "B083",
+  "veredicto": "EJEMPLO_PROPIO",
+  "evidencia": "",
+  "nota": "Ejemplo propio; SharePoint y las citas sí figuran en la página."
+ },
+ {
+  "id": "B084",
+  "veredicto": "RESPALDADO",
+  "evidencia": "evaluate the performance and effectiveness of Amazon Bedrock models and knowledge bases, as well as models and Retrieval Augmented Generation (RAG) sources outside of Amazon Bedrock.",
+  "nota": ""
+ },
+ {
+  "id": "B085",
+  "veredicto": "RESPALDADO",
+  "evidencia": "You can either provide your own custom prompt dataset that you've tailored to a specific use case, or you can use an available built-in dataset.",
+  "nota": ""
+ },
+ {
+  "id": "B086",
+  "veredicto": "RESPALDADO",
+  "evidencia": "They can be employees of your company or a group of subject-matter experts from your industry.",
+  "nota": ""
+ },
+ {
+  "id": "B087",
+  "veredicto": "RESPALDADO",
+  "evidencia": "The second LLM scores the response and provides an explanation for each response.",
+  "nota": ""
+ },
+ {
+  "id": "B088",
+  "veredicto": "RESPALDADO",
+  "evidencia": "The dataset must also include 'ground truth' or the expected retrieved texts and responses for the queries",
+  "nota": ""
+ },
+ {
+  "id": "B089",
+  "veredicto": "RESPALDADO",
+  "evidencia": "performance metrics such as the semantic robustness of a model and the correctness of a knowledge base",
+  "nota": ""
+ },
+ {
+  "id": "B090",
+  "veredicto": "RESPALDADO",
+  "evidencia": "Models that you have purchased Provisioned Throughput",
+  "nota": ""
+ },
+ {
+  "id": "B091",
+  "veredicto": "EJEMPLO_PROPIO",
+  "evidencia": "",
+  "nota": "Ejemplo propio sin datos concretos de la página."
+ },
+ {
+  "id": "B092",
+  "veredicto": "RESPALDADO",
+  "evidencia": "Agents orchestrate interactions between foundation models (FMs), data sources, software applications, and user conversations.",
+  "nota": ""
+ },
+ {
+  "id": "B093",
+  "veredicto": "RESPALDADO",
+  "evidencia": "You can no longer sign up for Amazon Bedrock Agents (now Amazon Bedrock Agents Classic). If you already use Agents Classic, you can continue to use it.",
+  "nota": ""
+ },
+ {
+  "id": "B094",
+  "veredicto": "RESPALDADO",
+  "evidencia": "break down the tasks that the agent must perform into smaller steps.",
+  "nota": ""
+ },
+ {
+  "id": "B095",
+  "veredicto": "RESPALDADO",
+  "evidencia": "Amazon Bedrock manages prompt engineering, memory, monitoring, encryption, user permissions, and API invocation.",
+  "nota": ""
+ },
+ {
+  "id": "B096",
+  "veredicto": "RESPALDADO",
+  "evidencia": "Test your agent in the Amazon Bedrock console or through API calls to the TSTALIASID.",
+  "nota": ""
+ },
+ {
+  "id": "B097",
+  "veredicto": "RESPALDADO",
+  "evidencia": "you can create an agent that helps customers process insurance claims or an agent that helps customers make travel reservations.",
+  "nota": ""
+ },
+ {
+  "id": "B098",
+  "veredicto": "RESPALDADO",
+  "evidencia": "Your AWS account has default quotas, formerly referred to as limits, for Amazon Bedrock.",
+  "nota": ""
+ },
+ {
+  "id": "B099",
+  "veredicto": "RESPALDADO",
+  "evidencia": "select Amazon Bedrock as the service.",
+  "nota": ""
+ },
+ {
+  "id": "B100",
+  "veredicto": "RESPALDADO",
+  "evidencia": "Some models use tokens at a higher rate.",
+  "nota": ""
+ },
+ {
+  "id": "B101",
+  "veredicto": "RESPALDADO",
+  "evidencia": "Embedding models are an exception: they are throttled by requests per minute (RPM) rather than tokens per minute (TPM).",
+  "nota": ""
+ },
+ {
+  "id": "B102",
+  "veredicto": "RESPALDADO",
+  "evidencia": "Traffic to the two endpoints is tracked against separate quotas, even when calling the same underlying model.",
+  "nota": ""
+ },
+ {
+  "id": "B103",
+  "veredicto": "RESPALDADO",
+  "evidencia": "the quotas that apply to your account might be lower than the default values listed",
+  "nota": ""
+ },
+ {
+  "id": "B104",
+  "veredicto": "RESPALDADO",
+  "evidencia": "Quota increases aren't granted automatically.",
+  "nota": ""
+ },
+ {
+  "id": "B105",
+  "veredicto": "RESPALDADO",
+  "evidencia": "",
+  "nota": ""
+ },
+ {
+  "id": "B106",
+  "veredicto": "EJEMPLO_PROPIO",
+  "evidencia": "Use the RPM quota when you plan capacity or request a quota increase for an embedding model.",
+  "nota": "Ejemplo propio coherente con la página."
+ }
+]

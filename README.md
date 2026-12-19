@@ -66,7 +66,7 @@ Everything is in [`experimento-1-bedrock/`](experimento-1-bedrock/) (in Spanish)
 
 ## Automated test
 
-`tests/probar_vigilantes.py` simulates the agent trying to break each rule (opening a disallowed site, citing a page that didn't load, finishing early…) and checks that the guard blocks it. It needs no internet and no Claude. 23 checks:
+`tests/probar_vigilantes.py` simulates the agent trying to break each rule (opening a disallowed site, citing a page that didn't load, finishing early…) and checks that the guard blocks it. It needs no internet and no Claude. 28 checks:
 
 ```
 python tests/probar_vigilantes.py
@@ -90,9 +90,20 @@ You need Claude Code and Python 3.
 2. In `.claude/hooks/investigador/config.json`, set the allowed websites and where the draft goes.
 3. In `investigacion/actual/paginas-obligatorias.txt`, list the pages it must read, one per line.
 4. In `.claude/agents/investigador.md`, describe the topic and what you want written.
-5. In Claude Code, give the task to the `investigador` agent.
+5. If an allowed site blocks Claude's reader (WebFetch gets a 403 error), add it to `descargar_por_codigo` in `config.json` and run `python traer_fuentes.py` before launching (see below).
+6. In Claude Code, give the task to the `investigador` agent.
 
 When it finishes, `investigacion/actual/` holds the page log and the finish log.
+
+## Sites that block Claude's reader
+
+Some official sites (for example investor.gov, from the SEC) return a 403 error to WebFetch but do answer a normal download. For those:
+
+1. `python traer_fuentes.py` downloads, by code, the required pages from the sites in `descargar_por_codigo` and saves each one as text in `fuentes/`, with its original URL on the first line ("FUENTE: …"). First it moves the previous run's draft and logs to `anteriores/<date>/` (nothing is deleted), so every run starts from scratch.
+2. The agent **doesn't have to guess each file's name** (it can't list folders): if it tries to open one of those pages with WebFetch, the guard tells it which file to read; if it tries a name that doesn't exist, the guard gives it the list of copies with each one's URL.
+3. When it reads the copy with Read, `despues_de_abrir_archivo.py` records the original URL as read. The draft cites the original URL, not the file.
+
+Why: in real use (19 Dec 2026) investor.gov pages returned 403 to WebFetch; and in the first run with copies, the agent couldn't find the files because nothing told it their names.
 
 ## Files
 
@@ -103,8 +114,10 @@ The code and its messages are in Spanish.
 | `antes_de_leer.py` | Before opening a website: checks it's allowed and logs it as "attempted" |
 | `despues_de_leer.py` | After opening it: decides whether it was really read (no error, no redirect, has text) |
 | `antes_de_escribir.py` | Before writing: only to the draft, and only with links to pages that were read |
-| `antes_de_abrir_archivo.py` | Before opening a file: only the required-pages list and the draft |
+| `antes_de_abrir_archivo.py` | Before opening a file: only the required-pages list, the draft and the copies in `fuentes/` |
+| `despues_de_abrir_archivo.py` | After reading a copy in `fuentes/`: records its original URL as read |
 | `al_terminar.py` | When it tries to finish: checks everything was read and the draft is complete |
 | `solo_investigador.py` | Entry point from `settings.json`: runs the guard only for the `investigador` agent |
 | `comun.py` | Shared pieces used by every guard |
 | `config.json` | What changes from one topic to the next |
+| `traer_fuentes.py` (in the root) | Moves the previous run aside and downloads, by code, the pages from sites that block WebFetch |

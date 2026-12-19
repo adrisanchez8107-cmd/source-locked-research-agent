@@ -102,8 +102,8 @@ with tempfile.TemporaryDirectory() as tmp:
     comprobar("El archivo del agente no tiene vigilantes (hooks:)", "\nhooks:" in agente.split("\n---", 2)[1], False)
     ajustes = json.loads((REPO / ".claude" / "settings.json").read_text(encoding="utf-8"))["hooks"]
     ordenes = [h["command"] for ev in ajustes.values() for g in ev for h in g["hooks"]]
-    comprobar("settings.json tiene los 5 vigilantes y todos pasan por solo_investigador.py",
-              len(ordenes) == 5 and all("solo_investigador.py" in o for o in ordenes), True)
+    comprobar("settings.json tiene los 6 vigilantes y todos pasan por solo_investigador.py",
+              len(ordenes) == 6 and all("solo_investigador.py" in o for o in ordenes), True)
     for tipo, esperado, texto in (("investigador", 2, "Con agent_type «investigador», el vigilante actúa (bloquea example.com)"),
                                   ("otro", 0, "Con otro agente, no hace nada"),
                                   (None, 0, "En la conversación principal (sin agent_type), no hace nada")):
@@ -114,6 +114,27 @@ with tempfile.TemporaryDirectory() as tmp:
         r = subprocess.run([sys.executable, str(p / ".claude" / "hooks" / "investigador" / "solo_investigador.py"),
                             "antes_de_leer.py"], input=json.dumps(datos).encode("utf-8"), capture_output=True, env=entorno)
         comprobar(texto, r.returncode, esperado, r.stderr.decode("utf-8", errors="replace"))
+
+    print("\n7. Webs que bloquean WebFetch: el código las descarga y el sistema le dice al agente qué archivo leer")
+    PAGINA_3 = "https://www.anthropic.com/pagina-bloqueada"
+    (p / "fuentes").mkdir()
+    copia = p / "fuentes" / "nombre-que-no-se-puede-adivinar.txt"
+    copia.write_text("FUENTE: " + PAGINA_3 + "\n\n" + TEXTO_LARGO, encoding="utf-8")
+    c, m = hook(p, "antes_de_leer.py", {"tool_input": {"url": PAGINA_3}})
+    comprobar("Si intenta abrir con WebFetch una página descargada, le dice el archivo exacto",
+              c == 2 and copia.name in m and PAGINA_3 in m, True, m)
+    c, m = hook(p, "antes_de_abrir_archivo.py", {"tool_input": {"file_path": str(p / "fuentes" / "01.txt")}})
+    comprobar("Si prueba un nombre inventado, le da la lista de copias con su URL",
+              c == 2 and copia.name in m and PAGINA_3 in m, True, m)
+    c, m = hook(p, "antes_de_abrir_archivo.py", {"tool_input": {"file_path": str(copia)}})
+    comprobar("Deja leer la copia", c, 0, m)
+    hook(p, "despues_de_abrir_archivo.py", {"tool_input": {"file_path": str(copia)},
+                                            "tool_response": {"type": "text", "file": {"content": TEXTO_LARGO}}})
+    estado = json.loads((carpeta / "estado.json").read_text(encoding="utf-8"))
+    comprobar("Leer la copia cuenta como página leída, con su URL original",
+              any("pagina-bloqueada" in u for u in estado["leidas"]), True)
+    c, m = hook(p, "antes_de_escribir.py", {"tool_input": {"file_path": str(borrador), "content": "Dato. Fuente: " + PAGINA_3}})
+    comprobar("Y puede citar su URL original", c, 0, m)
 
 print("\n" + ("TODAS LAS PRUEBAS PASAN" if not fallos else f"{len(fallos)} PRUEBAS FALLAN"))
 sys.exit(1 if fallos else 0)

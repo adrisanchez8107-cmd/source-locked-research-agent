@@ -1,8 +1,15 @@
 {
- "dominios_permitidos": ["anthropic.com", "claude.com"],
+ "dominios_permitidos": [
+  "anthropic.com",
+  "claude.com"
+ ],
  "carpeta_investigacion": "investigacion/actual",
  "borrador": "borrador.md",
- "secciones_finales": ["## Lo que no está en las fuentes", "## Fuentes consultadas"],
+ "secciones_finales": [
+  "## Lo que no está en las fuentes",
+  "## Fuentes consultadas"
+ ],
  "maximo_intentos": 3,
- "minimo_texto": 200
+ "minimo_texto": 200,
+ "descargar_por_codigo": []
 }

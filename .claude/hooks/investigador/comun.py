@@ -92,3 +92,24 @@ def texto_de(respuesta):
 
 def misma_ruta(a, b):
     return os.path.normcase(str(Path(a).resolve())) == os.path.normcase(str(Path(b).resolve()))
+
+
+def copias_de_fuentes():
+    """{url normalizada: (ruta del .txt, url original)} de las copias que descargó traer_fuentes.py en fuentes/."""
+    copias = {}
+    carpeta = raiz / "fuentes"
+    if carpeta.is_dir():
+        for f in sorted(carpeta.glob("*.txt")):
+            try:
+                primera = f.read_text(encoding="utf-8-sig").split("\n", 1)[0]
+            except OSError:
+                continue
+            if primera.startswith("FUENTE:"):
+                url = primera[len("FUENTE:"):].strip()
+                copias[norm_url(url)] = (f, url)
+    return copias
+
+
+def lista_de_copias():
+    return "\n".join("  " + str(f) + "  ←  " + url for f, url in copias_de_fuentes().values()) or "  (no hay copias)"
+

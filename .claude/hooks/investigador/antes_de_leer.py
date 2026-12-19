@@ -32,6 +32,12 @@ if not (url.lower().startswith("http://") or url.lower().startswith("https://"))
 if not dominio_permitido(url):
     bloquear("BLOQUEADO: solo puedes leer estas webs (" + ", ".join(DOMINIOS) + "). Has intentado: " + url)
 
+from comun import copias_de_fuentes, norm_url  # noqa: E402
+copia = copias_de_fuentes().get(norm_url(url))
+if copia:
+    bloquear("BLOQUEADO: esta web no deja leer a WebFetch; está descargada por código. Léela con Read, entera, en: "
+             + str(copia[0]) + "  — y en el borrador cita la URL original: " + copia[1])
+
 if contiene(estado["leidas"], url):
     sys.exit(0)  # ya leída: puede volver a mirarla sin apuntar nada
 

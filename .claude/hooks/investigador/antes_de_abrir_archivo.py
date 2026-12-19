@@ -1,5 +1,5 @@
 # antes_de_abrir_archivo.py — hook PreToolUse del agente investigador (antes de Read)
-# Solo puede leer dos archivos: la lista de páginas obligatorias y su propio borrador.
+# Solo puede leer la lista de páginas obligatorias, su propio borrador y las copias descargadas por código (fuentes/*.txt).
 import json
 import sys
 from pathlib import Path
@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 NOMBRE = "antes_de_abrir_archivo.py"
 
 try:
-    from comun import BORRADOR, misma_ruta, obligatorias_txt, raiz
+    from comun import BORRADOR, lista_de_copias, misma_ruta, obligatorias_txt, raiz
     datos = json.loads(sys.stdin.buffer.read().decode("utf-8-sig", errors="replace"))
     ruta = Path(datos["tool_input"]["file_path"])
 except Exception as error:
@@ -19,8 +19,14 @@ except Exception as error:
 
 if not ruta.is_absolute():
     ruta = raiz / ruta
-if not (misma_ruta(ruta, obligatorias_txt) or misma_ruta(ruta, BORRADOR)):
-    print("BLOQUEADO: solo puedes leer " + str(obligatorias_txt) + " y tu borrador " + str(BORRADOR)
+copia = ruta.resolve().parent == (raiz / "fuentes").resolve() and ruta.suffix == ".txt"
+if not (misma_ruta(ruta, obligatorias_txt) or misma_ruta(ruta, BORRADOR) or copia):
+    print("BLOQUEADO: solo puedes leer " + str(obligatorias_txt) + ", tu borrador " + str(BORRADOR)
+          + " y las copias de fuentes/*.txt"
           + ". Has intentado abrir: " + str(ruta), file=sys.stderr)
+    sys.exit(2)
+if copia and not ruta.exists():
+    print("BLOQUEADO: no existe " + str(ruta) + ". No adivines nombres: estas son las copias que hay, con la URL "
+          "de cada una:\n" + lista_de_copias(), file=sys.stderr)
     sys.exit(2)
 sys.exit(0)

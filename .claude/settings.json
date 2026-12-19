@@ -38,6 +38,15 @@
             "command": "python \"${CLAUDE_PROJECT_DIR}/.claude/hooks/investigador/solo_investigador.py\" despues_de_leer.py"
           }
         ]
+      },
+      {
+        "matcher": "Read",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"${CLAUDE_PROJECT_DIR}/.claude/hooks/investigador/solo_investigador.py\" despues_de_abrir_archivo.py"
+          }
+        ]
       }
     ],
     "SubagentStop": [

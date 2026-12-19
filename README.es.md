@@ -66,7 +66,7 @@ Todo está en [`experimento-1-bedrock/`](experimento-1-bedrock/): los cuatro bor
 
 ## Prueba automática
 
-`tests/probar_vigilantes.py` simula al agente intentando saltarse cada regla (abrir una web no permitida, citar una página que no cargó, terminar antes de tiempo…) y comprueba que el vigilante le bloquea. No necesita internet ni Claude. Son 23 comprobaciones:
+`tests/probar_vigilantes.py` simula al agente intentando saltarse cada regla (abrir una web no permitida, citar una página que no cargó, terminar antes de tiempo…) y comprueba que el vigilante le bloquea. No necesita internet ni Claude. Son 28 comprobaciones:
 
 ```
 python tests/probar_vigilantes.py
@@ -90,9 +90,20 @@ Necesitas Claude Code y Python 3.
 2. En `.claude/hooks/investigador/config.json` pon las webs permitidas y dónde quieres el borrador.
 3. En `investigacion/actual/paginas-obligatorias.txt` pon las páginas que tiene que leer, una por línea.
 4. En `.claude/agents/investigador.md` describe el tema y qué quieres que escriba.
-5. En Claude Code, pídele la tarea al agente `investigador`.
+5. Si alguna web permitida bloquea al lector de Claude (WebFetch da error 403), ponla en `descargar_por_codigo` de `config.json` y ejecuta `python traer_fuentes.py` antes de lanzar (ver abajo).
+6. En Claude Code, pídele la tarea al agente `investigador`.
 
 Al terminar, en `investigacion/actual/` tendrás el registro de páginas y el de cuándo terminó.
+
+## Webs que bloquean al lector de Claude
+
+Algunas webs oficiales (por ejemplo investor.gov, de la SEC) devuelven error 403 a WebFetch, pero sí responden a una descarga normal. Para esas:
+
+1. `python traer_fuentes.py` descarga por código las páginas obligatorias de las webs de `descargar_por_codigo` y guarda cada una como texto en `fuentes/`, con su URL original en la primera línea («FUENTE: …»). Antes aparta a `anteriores/<fecha>/` el borrador y los registros de la ejecución anterior (no borra nada), así que cada ejecución empieza de cero.
+2. El agente **no tiene que adivinar cómo se llama cada archivo** (no puede listar carpetas): si intenta abrir una de esas páginas con WebFetch, el vigilante le dice qué archivo leer; si prueba un nombre que no existe, le da la lista de copias con la URL de cada una.
+3. Al leer la copia con Read, `despues_de_abrir_archivo.py` apunta su URL original como leída. En el borrador se cita la URL original, no el archivo.
+
+Por qué: en un uso real (19-dic-2026) las páginas de investor.gov daban 403 a WebFetch; y en la primera prueba con copias, el agente no encontraba los archivos porque nadie le decía su nombre.
 
 ## Archivos
 
@@ -101,8 +112,10 @@ Al terminar, en `investigacion/actual/` tendrás el registro de páginas y el de
 | `antes_de_leer.py` | Antes de abrir una web: comprueba que está permitida y la apunta como "intentada" |
 | `despues_de_leer.py` | Después de abrirla: decide si se leyó de verdad (sin error, sin redirección, con texto) |
 | `antes_de_escribir.py` | Antes de escribir: solo en el borrador, y solo con enlaces a páginas leídas |
-| `antes_de_abrir_archivo.py` | Antes de abrir un archivo: solo la lista de páginas obligatorias y el borrador |
+| `antes_de_abrir_archivo.py` | Antes de abrir un archivo: solo la lista de páginas obligatorias, el borrador y las copias de `fuentes/` |
+| `despues_de_abrir_archivo.py` | Después de leer una copia de `fuentes/`: apunta su URL original como leída |
 | `al_terminar.py` | Cuando intenta terminar: comprueba que leyó todo y que el borrador está completo |
 | `solo_investigador.py` | Puerta de entrada desde `settings.json`: pasa el vigilante solo si la llamada es del agente `investigador` |
 | `comun.py` | Piezas que usan todos los vigilantes |
 | `config.json` | Lo que cambia de un tema a otro |
+| `traer_fuentes.py` (en la raíz) | Aparta la ejecución anterior y descarga por código las páginas de las webs que bloquean WebFetch |

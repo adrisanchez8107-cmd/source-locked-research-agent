@@ -95,5 +95,25 @@ with tempfile.TemporaryDirectory() as tmp:
     c, m = hook(p, "al_terminar.py", {})
     comprobar("Le deja terminar con todo leído y el borrador completo", c, 0, m)
 
+    print("\n6. Los vigilantes no dependen de la confianza de la carpeta")
+    # Los hooks del archivo de un agente solo se ejecutan si se aceptó la confianza de ESA carpeta exacta, y Claude
+    # Code no avisa si se los salta. Los de .claude/settings.json se ejecutan siempre: por eso van ahí.
+    agente = (REPO / ".claude" / "agents" / "investigador.md").read_text(encoding="utf-8")
+    comprobar("El archivo del agente no tiene vigilantes (hooks:)", "\nhooks:" in agente.split("\n---", 2)[1], False)
+    ajustes = json.loads((REPO / ".claude" / "settings.json").read_text(encoding="utf-8"))["hooks"]
+    ordenes = [h["command"] for ev in ajustes.values() for g in ev for h in g["hooks"]]
+    comprobar("settings.json tiene los 5 vigilantes y todos pasan por solo_investigador.py",
+              len(ordenes) == 5 and all("solo_investigador.py" in o for o in ordenes), True)
+    for tipo, esperado, texto in (("investigador", 2, "Con agent_type «investigador», el vigilante actúa (bloquea example.com)"),
+                                  ("otro", 0, "Con otro agente, no hace nada"),
+                                  (None, 0, "En la conversación principal (sin agent_type), no hace nada")):
+        datos = {"tool_input": {"url": "https://example.com"}}
+        if tipo:
+            datos["agent_type"] = tipo
+        entorno = dict(os.environ, CLAUDE_PROJECT_DIR=str(p))
+        r = subprocess.run([sys.executable, str(p / ".claude" / "hooks" / "investigador" / "solo_investigador.py"),
+                            "antes_de_leer.py"], input=json.dumps(datos).encode("utf-8"), capture_output=True, env=entorno)
+        comprobar(texto, r.returncode, esperado, r.stderr.decode("utf-8", errors="replace"))
+
 print("\n" + ("TODAS LAS PRUEBAS PASAN" if not fallos else f"{len(fallos)} PRUEBAS FALLAN"))
 sys.exit(1 if fallos else 0)

@@ -2,34 +2,6 @@
 name: investigador
 description: Investiga un tema leyendo solo las webs permitidas y escribe un borrador en el que cada afirmación lleva la URL de la página de donde sale. Los hooks le obligan a leer todas las páginas obligatorias antes de terminar y solo le dejan citar páginas que leyó de verdad.
 tools: WebFetch, WebSearch, Read, Write, Edit
-hooks:
-  PreToolUse:
-    - matcher: "WebFetch"
-      hooks:
-        - type: command
-          command: "python"
-          args: ["${CLAUDE_PROJECT_DIR}/.claude/hooks/investigador/antes_de_leer.py"]
-    - matcher: "Read"
-      hooks:
-        - type: command
-          command: "python"
-          args: ["${CLAUDE_PROJECT_DIR}/.claude/hooks/investigador/antes_de_abrir_archivo.py"]
-    - matcher: "Write|Edit"
-      hooks:
-        - type: command
-          command: "python"
-          args: ["${CLAUDE_PROJECT_DIR}/.claude/hooks/investigador/antes_de_escribir.py"]
-  PostToolUse:
-    - matcher: "WebFetch"
-      hooks:
-        - type: command
-          command: "python"
-          args: ["${CLAUDE_PROJECT_DIR}/.claude/hooks/investigador/despues_de_leer.py"]
-  Stop:
-    - hooks:
-        - type: command
-          command: "python"
-          args: ["${CLAUDE_PROJECT_DIR}/.claude/hooks/investigador/al_terminar.py"]
 ---
 
 Eres un investigador. Tu trabajo: sacar lo que dicen las fuentes permitidas y escribirlo claro en español. No opinas ni completas con lo que sabes.

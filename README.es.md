@@ -62,33 +62,31 @@ El único error: "la tabla tiene 20 proveedores"; tiene 19.
 
 Todo está en [`experimento-1-bedrock/`](experimento-1-bedrock/): los cuatro borradores y registros en `tandas/`, y la revisión en `revision/RESULTADOS-REVISION.md`. No se incluyen copias de las páginas de AWS; la lista de URL está en `paginas-obligatorias.txt`.
 
-**Se incluye a propósito una tanda fallida:** `tandas/con-1-hooks-no-actuaron/` es la primera tanda con vigilantes, en la que no actuaron porque la carpeta no tenía permiso (mira el aviso de abajo). El agente funcionó con normalidad y nada avisó.
+**Se incluye a propósito una tanda fallida:** `tandas/con-1-hooks-no-actuaron/` es la primera tanda con vigilantes, en la que no actuaron porque la carpeta no tenía permiso (mira «Los vigilantes no dependen del permiso de la carpeta», más abajo). El agente funcionó con normalidad y nada avisó.
 
 ## Prueba automática
 
-`tests/probar_vigilantes.py` simula al agente intentando saltarse cada regla (abrir una web no permitida, citar una página que no cargó, terminar antes de tiempo…) y comprueba que el vigilante le bloquea. No necesita internet ni Claude. Son 18 comprobaciones:
+`tests/probar_vigilantes.py` simula al agente intentando saltarse cada regla (abrir una web no permitida, citar una página que no cargó, terminar antes de tiempo…) y comprueba que el vigilante le bloquea. No necesita internet ni Claude. Son 23 comprobaciones:
 
 ```
 python tests/probar_vigilantes.py
 ```
 
-## ⚠️ Antes de usarlo: dale permiso a la carpeta
+## Los vigilantes no dependen del permiso de la carpeta
 
-Los vigilantes están en el propio archivo del agente (`.claude/agents/investigador.md`). Claude Code solo ejecuta los hooks que van ahí si la **carpeta exacta del proyecto** está aceptada como de confianza. No basta con que lo esté una carpeta superior.
+Antes, los vigilantes estaban en el propio archivo del agente (`.claude/agents/investigador.md`). Claude Code solo ejecuta los hooks que van ahí si la **carpeta exacta del proyecto** está aceptada como de confianza. Si ya se había confiado en una carpeta superior, **Claude Code no vuelve a preguntar, se salta esos vigilantes y no avisa**: el agente trabaja igual, pero sin ninguna regla. Pasó en la primera tanda del experimento de arriba y volvió a pasar en un uso real (19-dic-2026).
 
-**Si la carpeta no tiene permiso, el agente funciona igual, pero sin vigilantes, y nada te avisa.** Es justo lo que pasó en la primera tanda del experimento de arriba.
-
-Cómo darle permiso: abre una terminal **en la carpeta exacta del proyecto** (la que contiene `.claude`) y ejecuta `claude`. Saldrá un aviso que dice, entre otras cosas, "This folder configures hooks that can run commands without asking, declared in .claude/agents". Elige "Yes, I trust this folder".
+**Por eso ahora van en `.claude/settings.json`**, que Claude Code ejecuta aunque solo se haya confiado en una carpeta superior. Cada vigilante pasa por `solo_investigador.py`, que mira el campo `agent_type` de la llamada y solo actúa cuando la hace el agente `investigador`; en la conversación principal o en otros agentes no hace nada. Las pruebas automáticas comprueban que el archivo del agente no tiene vigilantes y que `settings.json` los tiene todos.
 
 **Prueba de 1 minuto:** pide al agente que abra `https://example.com`. Si los vigilantes están activos, lo bloquean con este mensaje: "BLOQUEADO: solo puedes leer estas webs (anthropic.com, claude.com). Has intentado: https://example.com". Si abre la página, los vigilantes no están funcionando.
 
-Fuente: documentación de Claude Code, [Subagents](https://code.claude.com/docs/en/sub-agents).
+Fuentes: documentación de Claude Code, [Subagents](https://code.claude.com/docs/en/sub-agents) («Hooks in subagent frontmatter»), [Hooks](https://code.claude.com/docs/en/hooks) (`agent_type`, `SubagentStop`) y [Permissions](https://code.claude.com/docs/en/permissions) («What runs before you trust a folder»).
 
 ## Cómo usarlo
 
 Necesitas Claude Code y Python 3.
 
-1. Copia la carpeta `.claude` en tu proyecto.
+1. Copia la carpeta `.claude` en tu proyecto, con su `settings.json` (ahí están los vigilantes). Si tu proyecto ya tiene un `.claude/settings.json`, añade a sus `hooks` los de este.
 2. En `.claude/hooks/investigador/config.json` pon las webs permitidas y dónde quieres el borrador.
 3. En `investigacion/actual/paginas-obligatorias.txt` pon las páginas que tiene que leer, una por línea.
 4. En `.claude/agents/investigador.md` describe el tema y qué quieres que escriba.
@@ -105,5 +103,6 @@ Al terminar, en `investigacion/actual/` tendrás el registro de páginas y el de
 | `antes_de_escribir.py` | Antes de escribir: solo en el borrador, y solo con enlaces a páginas leídas |
 | `antes_de_abrir_archivo.py` | Antes de abrir un archivo: solo la lista de páginas obligatorias y el borrador |
 | `al_terminar.py` | Cuando intenta terminar: comprueba que leyó todo y que el borrador está completo |
+| `solo_investigador.py` | Puerta de entrada desde `settings.json`: pasa el vigilante solo si la llamada es del agente `investigador` |
 | `comun.py` | Piezas que usan todos los vigilantes |
 | `config.json` | Lo que cambia de un tema a otro |

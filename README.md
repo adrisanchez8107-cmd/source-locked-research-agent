@@ -62,33 +62,31 @@ The one contradiction: "the table has 20 providers" — it has 19.
 
 Everything is in [`experimento-1-bedrock/`](experimento-1-bedrock/) (in Spanish): the four drafts and logs in `tandas/` (`con` = with guards, `sin` = without), and the review in `revision/RESULTADOS-REVISION.md`. Copies of the AWS pages are not included; the list of URLs is in `paginas-obligatorias.txt`.
 
-**One failed run is included on purpose:** `tandas/con-1-hooks-no-actuaron/` is the first "with guards" run, where the guards did not act at all because the folder had not been trusted (see the warning below). The agent worked normally and nothing warned about it.
+**One failed run is included on purpose:** `tandas/con-1-hooks-no-actuaron/` is the first "with guards" run, where the guards did not act at all because the folder had not been trusted (see "The guards don't depend on trusting the folder" below). The agent worked normally and nothing warned about it.
 
 ## Automated test
 
-`tests/probar_vigilantes.py` simulates the agent trying to break each rule (opening a disallowed site, citing a page that didn't load, finishing early…) and checks that the guard blocks it. It needs no internet and no Claude. 18 checks:
+`tests/probar_vigilantes.py` simulates the agent trying to break each rule (opening a disallowed site, citing a page that didn't load, finishing early…) and checks that the guard blocks it. It needs no internet and no Claude. 23 checks:
 
 ```
 python tests/probar_vigilantes.py
 ```
 
-## ⚠️ Before you use it: trust the folder
+## The guards don't depend on trusting the folder
 
-The guards live in the agent's own file (`.claude/agents/investigador.md`). Claude Code only runs hooks defined there if the **exact project folder** has been accepted as trusted. Trusting a parent folder is not enough.
+The guards used to live in the agent's own file (`.claude/agents/investigador.md`). Claude Code only runs hooks defined there if the **exact project folder** has been accepted as trusted. If a parent folder was already trusted, **Claude Code doesn't ask again, skips those guards and doesn't warn you**: the agent still works, but with no rules at all. It happened in the first run of the experiment above and again in real use (19 Dec 2026).
 
-**If the folder is not trusted, the agent still works, but without any guards, and nothing warns you.** That is exactly what happened in the first run of the experiment above.
-
-How to trust it: open a terminal **in the exact project folder** (the one that contains `.claude`) and run `claude`. A prompt appears that says, among other things, "This folder configures hooks that can run commands without asking, declared in .claude/agents". Choose "Yes, I trust this folder".
+**That's why they now live in `.claude/settings.json`**, which Claude Code runs even when only a parent folder is trusted. Every guard goes through `solo_investigador.py`, which reads the call's `agent_type` field and only acts when the call comes from the `investigador` agent; in the main conversation or other agents it does nothing. The automated tests check that the agent file has no guards and that `settings.json` has all of them.
 
 **1-minute check:** ask the agent to open `https://example.com`. If the guards are active, it is blocked with this message (the code's messages are in Spanish): "BLOQUEADO: solo puedes leer estas webs (anthropic.com, claude.com). Has intentado: https://example.com" ("BLOCKED: you can only read these sites … You tried: …"). If it opens the page, the guards are not running.
 
-Source: Claude Code documentation, [Subagents](https://code.claude.com/docs/en/sub-agents).
+Sources: Claude Code documentation, [Subagents](https://code.claude.com/docs/en/sub-agents) ("Hooks in subagent frontmatter"), [Hooks](https://code.claude.com/docs/en/hooks) (`agent_type`, `SubagentStop`) and [Permissions](https://code.claude.com/docs/en/permissions) ("What runs before you trust a folder").
 
 ## How to use it
 
 You need Claude Code and Python 3.
 
-1. Copy the `.claude` folder into your project.
+1. Copy the `.claude` folder into your project, including its `settings.json` (that is where the guards are). If your project already has a `.claude/settings.json`, add these `hooks` to it.
 2. In `.claude/hooks/investigador/config.json`, set the allowed websites and where the draft goes.
 3. In `investigacion/actual/paginas-obligatorias.txt`, list the pages it must read, one per line.
 4. In `.claude/agents/investigador.md`, describe the topic and what you want written.
@@ -107,5 +105,6 @@ The code and its messages are in Spanish.
 | `antes_de_escribir.py` | Before writing: only to the draft, and only with links to pages that were read |
 | `antes_de_abrir_archivo.py` | Before opening a file: only the required-pages list and the draft |
 | `al_terminar.py` | When it tries to finish: checks everything was read and the draft is complete |
+| `solo_investigador.py` | Entry point from `settings.json`: runs the guard only for the `investigador` agent |
 | `comun.py` | Shared pieces used by every guard |
 | `config.json` | What changes from one topic to the next |

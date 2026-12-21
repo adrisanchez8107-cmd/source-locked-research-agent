@@ -26,6 +26,7 @@ So every claim in the summary comes from a page the agent really read. You only 
 |---|---|
 | Open a website that isn't allowed | Blocks it: "You can only read anthropic.com, claude.com" |
 | Read a page that errors, redirects elsewhere or comes back almost empty | Logs it as "not read" |
+| Read a page with no real text (built with JavaScript), even if the reader's summary is long | Downloads it with code, counts the visible text and logs it as "not read". If the code can't download it, it counts but is logged "not checked by code" |
 | Write a link to a page it didn't read into the summary | Blocks it: "You can only cite pages you read" |
 | Finish while required pages are missing | Refuses: "These 3 are missing, keep going" |
 | Finish 3 times in a row without making progress (e.g. a page never loads) | Lets it finish, but logs it as "review" so it doesn't loop forever |
@@ -66,7 +67,7 @@ Everything is in [`experimento-1-bedrock/`](experimento-1-bedrock/) (in Spanish)
 
 ## Automated test
 
-`tests/probar_vigilantes.py` simulates the agent trying to break each rule (opening a disallowed site, citing a page that didn't load, finishing early…) and checks that the guard blocks it. It needs no internet and no Claude. 28 checks:
+`tests/probar_vigilantes.py` simulates the agent trying to break each rule (opening a disallowed site, citing a page that didn't load, finishing early…) and checks that the guard blocks it. It needs no internet and no Claude. 30 checks:
 
 ```
 python tests/probar_vigilantes.py

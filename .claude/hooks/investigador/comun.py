@@ -113,3 +113,40 @@ def copias_de_fuentes():
 def lista_de_copias():
     return "\n".join("  " + str(f) + "  ←  " + url for f, url in copias_de_fuentes().values()) or "  (no hay copias)"
 
+
+# --- Comprobación por código del texto real de una página (añadida el 21-dic-2026) ---
+# El hook de después de WebFetch solo ve el RESUMEN que escribe el lector, no la página. Una página hecha con
+# JavaScript (sin texto) daba un resumen largo («la página solo tiene el título…») y contaba como leída.
+# Esto descarga la página por código y cuenta el texto visible de verdad.
+def a_texto(pagina):
+    import html as _html
+    m = re.search(r"(?s)<main\b.*?</main>", pagina)
+    pagina = m.group(0) if m else pagina
+    pagina = re.sub(r"(?is)<(script|style|nav|footer|header|noscript)\b.*?</\1>", " ", pagina)
+    pagina = re.sub(r"(?i)<(br|/p|/div|/li|/h[1-6]|/tr|/table|/ul|/ol)\b[^>]*>", "\n", pagina)
+    texto = _html.unescape(re.sub(r"<[^>]+>", "", pagina)).replace("\xa0", " ")
+    lineas = [re.sub(r"[ \t]+", " ", l).strip() for l in texto.splitlines()]
+    return "\n".join(l for l in lineas if l)
+
+
+def texto_real(url, segundos=20):
+    """Devuelve (caracteres de texto visible, None) o (None, motivo) si no se pudo descargar.
+    Para las pruebas (sin internet): si existe la variable INVESTIGADOR_PAGINAS_PRUEBA, lee las páginas de ese JSON
+    ({url: html}; null o una URL que no está = no se pudo descargar)."""
+    import urllib.request
+    prueba = os.environ.get("INVESTIGADOR_PAGINAS_PRUEBA")
+    try:
+        if prueba:
+            pagina = json.loads(Path(prueba).read_text(encoding="utf-8")).get(url)
+            if pagina is None:
+                raise OSError("descarga simulada fallida")
+            return len(a_texto(pagina).strip()), None
+        peticion = urllib.request.Request(url, headers={"User-Agent": "source-locked-research-agent (comprobacion de texto)"})
+        with urllib.request.urlopen(peticion, timeout=segundos) as r:
+            crudo = r.read(5_000_000)
+            tipo = r.headers.get("Content-Type", "")
+        pagina = crudo.decode("utf-8", errors="replace")
+        texto = a_texto(pagina) if "html" in tipo.lower() or "<html" in pagina[:2000].lower() else pagina
+        return len(texto.strip()), None
+    except Exception as error:
+        return None, str(error)[:80]

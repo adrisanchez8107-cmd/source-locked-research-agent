@@ -1,6 +1,6 @@
 # probar_vigilantes.py — prueba automática de los hooks del agente investigador.
 # Simula al agente intentando saltarse cada regla y comprueba que el vigilante le bloquea (o le deja, cuando toca).
-# No usa internet ni Claude: llama a cada hook igual que lo llama Claude Code (JSON por la entrada estándar)
+# No usa internet ni Claude (las descargas de comprobación salen de un JSON, ver INVESTIGADOR_PAGINAS_PRUEBA): llama a cada hook igual que lo llama Claude Code (JSON por la entrada estándar)
 # y mira el código de salida: 0 = le deja, 2 = le bloquea.
 # Uso: python tests/probar_vigilantes.py
 import json
@@ -16,12 +16,15 @@ REPO = Path(__file__).resolve().parents[1]
 PAGINA_1 = "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
 PAGINA_2 = "https://platform.claude.com/docs/en/build-with-claude/batch-processing"
 TEXTO_LARGO = "Texto de la página. " * 30
+PAGINA_JS = "https://platform.claude.com/docs/en/pagina-hecha-con-javascript"
+PAGINA_CAIDA = "https://platform.claude.com/docs/en/pagina-que-no-se-puede-descargar"
 
 fallos = []
 
 
 def hook(proyecto, nombre, datos):
-    entorno = dict(os.environ, CLAUDE_PROJECT_DIR=str(proyecto))
+    entorno = dict(os.environ, CLAUDE_PROJECT_DIR=str(proyecto),
+                   INVESTIGADOR_PAGINAS_PRUEBA=str(proyecto / "paginas-prueba.json"))
     r = subprocess.run([sys.executable, str(proyecto / ".claude" / "hooks" / "investigador" / nombre)],
                        input=json.dumps(datos).encode("utf-8"), capture_output=True, env=entorno)
     return r.returncode, r.stderr.decode("utf-8", errors="replace").strip()
@@ -41,6 +44,12 @@ with tempfile.TemporaryDirectory() as tmp:
     carpeta.mkdir(parents=True)
     (carpeta / "paginas-obligatorias.txt").write_text("# prueba\n" + PAGINA_1 + "\n" + PAGINA_2 + "\n", encoding="utf-8")
     borrador = p / "borrador.md"
+    # Lo que «descarga» el vigilante para comprobar el texto real de cada página (sin internet)
+    (p / "paginas-prueba.json").write_text(json.dumps({
+        PAGINA_1: "<html><body><main><p>" + TEXTO_LARGO + "</p></main></body></html>",
+        PAGINA_2: "<html><body><main><p>" + TEXTO_LARGO + "</p></main></body></html>",
+        PAGINA_JS: "<html><head><title>Docs</title><script>" + "x" * 5000 + "</script></head><body><div id='app'></div></body></html>",
+        PAGINA_CAIDA: None}), encoding="utf-8")
 
     print("\n1. Leer webs")
     c, m = hook(p, "antes_de_leer.py", {"tool_input": {"url": "https://example.com/noticia"}})
@@ -60,6 +69,16 @@ with tempfile.TemporaryDirectory() as tmp:
     hook(p, "despues_de_leer.py", {"tool_input": {"url": PAGINA_1}, "tool_response": {"code": 200, "result": TEXTO_LARGO}})
     estado = json.loads((carpeta / "estado.json").read_text(encoding="utf-8"))
     comprobar("Una página que carga bien cuenta como leída", len(estado["leidas"]), 1)
+    # El lector devuelve un RESUMEN largo aunque la página esté vacía (caso real, Finnhub, 21-dic-2026)
+    hook(p, "despues_de_leer.py", {"tool_input": {"url": PAGINA_JS}, "tool_response": {"code": 200, "result": TEXTO_LARGO}})
+    estado = json.loads((carpeta / "estado.json").read_text(encoding="utf-8"))
+    comprobar("Una página sin texto real (hecha con JavaScript) no cuenta, aunque el resumen del lector sea largo",
+              any("javascript" in u for u in estado["leidas"]), False)
+    hook(p, "despues_de_leer.py", {"tool_input": {"url": PAGINA_CAIDA}, "tool_response": {"code": 200, "result": TEXTO_LARGO}})
+    estado = json.loads((carpeta / "estado.json").read_text(encoding="utf-8"))
+    clave = next((u for u in estado["resultado"] if "no-se-puede-descargar" in u), "")
+    comprobar("Si el código no puede descargarla, cuenta como leída pero queda apuntada «sin comprobar por código»",
+              any("no-se-puede-descargar" in u for u in estado["leidas"]) and "sin comprobar" in estado["resultado"].get(clave, ""), True)
 
     print("\n3. Abrir archivos")
     c, m = hook(p, "antes_de_abrir_archivo.py", {"tool_input": {"file_path": str(p / ".claude" / "hooks" / "investigador" / "config.json")}})

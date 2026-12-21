@@ -26,6 +26,7 @@ Así, cada dato del resumen sale de una página que el agente leyó de verdad. T
 |---|---|
 | Abrir una web que no está permitida | Lo bloquea: "Solo puedes leer anthropic.com, claude.com" |
 | Leer una página que da error, redirige a otra web o sale casi vacía | La apunta como "no se leyó" |
+| Leer una página sin texto de verdad (hecha con JavaScript), aunque el resumen del lector sea largo | La descarga por código, cuenta el texto visible y la apunta como "no se leyó". Si el código no puede descargarla, cuenta pero queda apuntada "sin comprobar por código" |
 | Escribir en el resumen un enlace a una página que no leyó | Lo bloquea: "Solo puedes citar páginas que leíste" |
 | Terminar cuando le faltan páginas obligatorias | No le deja: "Te faltan estas 3, sigue" |
 | Terminar 3 veces seguidas sin avanzar (por ejemplo, porque una página no carga nunca) | Le deja terminar, pero lo apunta como "revisar" para que no se quede en bucle |
@@ -66,7 +67,7 @@ Todo está en [`experimento-1-bedrock/`](experimento-1-bedrock/): los cuatro bor
 
 ## Prueba automática
 
-`tests/probar_vigilantes.py` simula al agente intentando saltarse cada regla (abrir una web no permitida, citar una página que no cargó, terminar antes de tiempo…) y comprueba que el vigilante le bloquea. No necesita internet ni Claude. Son 28 comprobaciones:
+`tests/probar_vigilantes.py` simula al agente intentando saltarse cada regla (abrir una web no permitida, citar una página que no cargó, terminar antes de tiempo…) y comprueba que el vigilante le bloquea. No necesita internet ni Claude. Son 30 comprobaciones:
 
 ```
 python tests/probar_vigilantes.py
